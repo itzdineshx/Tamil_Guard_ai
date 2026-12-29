@@ -6,13 +6,9 @@ export enum Severity {
 }
 
 export enum Page {
-  LOGIN = 'LOGIN',
   DASHBOARD = 'DASHBOARD',
   MODERATION = 'MODERATION',
-  ANALYTICS = 'ANALYTICS',
-  ADMIN = 'ADMIN',
-  REPORTS = 'REPORTS',
-  SETTINGS = 'SETTINGS'
+  ANALYTICS = 'ANALYTICS'
 }
 
 export interface ModerationResult {
@@ -29,5 +25,6 @@ export interface FlaggedItem {
   text: string;
   timestamp: string;
   severity: Severity;
-  status: 'PENDING' | 'APPROVED' | 'OVERRIDDEN';
+  status: 'PENDING' | 'APPROVED' | 'REJECTED';
+  result: ModerationResult;
 }
