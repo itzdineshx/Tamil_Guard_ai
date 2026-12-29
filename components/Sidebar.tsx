@@ -1,7 +1,7 @@
 
 import React from 'react';
 import { Page } from '../types';
-import { ShieldIcon, DashboardIcon, SearchIcon, AnalyticsIcon, SettingsIcon } from './Icons';
+import { ShieldIcon, DashboardIcon, SearchIcon, AnalyticsIcon } from './Icons';
 
 interface SidebarProps {
   currentPage: Page;
@@ -14,11 +14,10 @@ const Sidebar: React.FC<SidebarProps> = ({ currentPage, onPageChange, isOpen }) 
     { id: Page.DASHBOARD, label: 'Dashboard', icon: DashboardIcon },
     { id: Page.MODERATION, label: 'Content Review', icon: SearchIcon },
     { id: Page.ANALYTICS, label: 'Analytics', icon: AnalyticsIcon },
-    { id: Page.ADMIN, label: 'Admin Panel', icon: ShieldIcon },
   ];
 
   return (
-    <aside className={`bg-[#181A1A] border-r border-white/5 transition-all duration-300 ${isOpen ? 'w-64' : 'w-20'} flex flex-col overflow-hidden`}>
+    <aside className={`bg-[#181A1A] border-r border-white/5 transition-all duration-300 ${isOpen ? 'w-64' : 'w-20'} flex flex-col overflow-hidden shrink-0`}>
       <div className="p-6 flex items-center gap-3">
         <div className="w-8 h-8 rounded-lg bg-[#32B8C6] flex items-center justify-center text-white glow-teal">
           <ShieldIcon className="w-5 h-5" />
@@ -34,6 +33,8 @@ const Sidebar: React.FC<SidebarProps> = ({ currentPage, onPageChange, isOpen }) 
             <button
               key={item.id}
               onClick={() => onPageChange(item.id)}
+              title={item.label}
+              aria-label={item.label}
               className={`w-full flex items-center gap-4 px-3 py-3 rounded-xl transition-all ${
                 isActive 
                 ? 'bg-[#32B8C6]/10 text-[#32B8C6] border border-[#32B8C6]/20' 
@@ -47,17 +48,7 @@ const Sidebar: React.FC<SidebarProps> = ({ currentPage, onPageChange, isOpen }) 
         })}
       </nav>
 
-      <div className="p-4 border-t border-white/5">
-        <div className={`flex items-center gap-3 ${!isOpen && 'justify-center'}`}>
-          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#32B8C6] to-[#3B82F6]" />
-          {isOpen && (
-            <div className="flex flex-col">
-              <span className="text-sm font-semibold">Admin User</span>
-              <span className="text-xs text-gray-500">Enterprise Plan</span>
-            </div>
-          )}
-        </div>
-      </div>
+      {isOpen && <p className="p-5 border-t border-white/5 text-xs text-gray-500">Local review workspace · no account required</p>}
     </aside>
   );
 };
