@@ -68,10 +68,15 @@ flowchart LR
 | Browser API client | `services/moderationService.ts` | Same-origin request and visible API errors |
 | Development API | `vite.config.ts` | Mounts the Node handler during `npm run dev` |
 | Production API and static files | `server/start.mjs` | Serves `dist/` and `/api/analyze` |
+| Hosted API | `api/analyze.mjs`, `netlify/functions/analyze.mjs` | Serverless adapters for Vercel and Netlify |
 | Analysis and validation | `server/moderate.mjs` | Keeps the key server-side, constrains input, times out requests, validates model JSON |
 | Persistence | `localStorage` | Saves analyses and reviewer decisions on the current browser |
 
 The API key is read by the server from `OPENROUTER_API_KEY`; it is never compiled into browser JavaScript. `OPENROUTER_MODEL` defaults to `google/gemini-2.0-flash-001` and can be changed in `.env`. Provider access, prices, and model availability depend on your OpenRouter account. The submitted text leaves your machine when you analyze it.
+
+### Vercel and Netlify deployments
+
+Both hosting adapters expose the same `/api/analyze` path used locally. Vercel uses `api/analyze.mjs`; Netlify uses `netlify/functions/analyze.mjs` with the `public/_redirects` rule and `netlify.toml`. Add `OPENROUTER_API_KEY` to the host's **server environment variables** (and optionally `OPENROUTER_MODEL`), then redeploy. Do not configure it with a `VITE_` prefix or place it in client code. A static-only host without a server function cannot perform analysis.
 
 ### API
 

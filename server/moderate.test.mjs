@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { analyze, handleAnalyze, validateResult } from './moderate.mjs';
+import { handler as netlifyHandler } from '../netlify/functions/analyze.mjs';
 
 const valid = { hateScore: 72, emotion: 'Anger', severity: 'HIGH', confidence: 0.83, explanation: 'Potentially threatening language.', isFlagged: true };
 
@@ -45,4 +46,15 @@ test('HTTP endpoint rejects empty text and returns missing-key error without a v
   } finally {
     await new Promise(resolve => server.close(resolve));
   }
+});
+
+test('serverless adapters return clear errors without a configured key', async () => {
+  const headers = {};
+  const response = { writeHead(status, newHeaders) { this.status = status; Object.assign(headers, newHeaders); }, end(body) { this.body = body; } };
+  await handleAnalyze({ method: 'POST', body: { text: 'வணக்கம்' } }, response, { apiKey: '' });
+  assert.equal(response.status, 503);
+  assert.match(JSON.parse(response.body).error, /OPENROUTER_API_KEY/);
+  const netlify = await netlifyHandler({ httpMethod: 'POST', body: JSON.stringify({ text: '' }) });
+  assert.equal(netlify.statusCode, 400);
+  assert.match(JSON.parse(netlify.body).error, /Enter between/);
 });

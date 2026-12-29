@@ -10,6 +10,14 @@ export function validateResult(value) {
   return { hateScore, confidence, severity, emotion, explanation, isFlagged };
 }
 
+export function requireText(payload) {
+  const text = payload?.text;
+  if (typeof text !== 'string' || !text.trim() || text.length > 5000) {
+    throw Object.assign(new Error('Enter between 1 and 5000 characters.'), { status: 400 });
+  }
+  return text.trim();
+}
+
 export async function analyze(text, { apiKey = process.env.OPENROUTER_API_KEY, model = process.env.OPENROUTER_MODEL || 'google/gemini-2.0-flash-001', fetchImpl = fetch } = {}) {
   if (!apiKey) throw Object.assign(new Error('Set OPENROUTER_API_KEY on the server to enable analysis.'), { status: 503 });
   const controller = new AbortController();
@@ -51,16 +59,16 @@ export async function handleAnalyze(req, res, options) {
   if (req.method !== 'POST') return reply(res, 405, { error: 'Method not allowed.' });
   let raw = '';
   try {
-    for await (const chunk of req) {
-      raw += chunk;
+    if (req.body !== undefined) {
+      raw = typeof req.body === 'string' ? req.body : JSON.stringify(req.body);
       if (Buffer.byteLength(raw, 'utf8') > 24_000) return reply(res, 413, { error: 'Request is too large.' });
+    } else {
+      for await (const chunk of req) {
+        raw += chunk;
+        if (Buffer.byteLength(raw, 'utf8') > 24_000) return reply(res, 413, { error: 'Request is too large.' });
+      }
     }
-    const payload = JSON.parse(raw);
-    const text = payload?.text;
-    if (typeof text !== 'string' || !text.trim() || text.length > 5000) {
-      return reply(res, 400, { error: 'Enter between 1 and 5000 characters.' });
-    }
-    return reply(res, 200, await analyze(text.trim(), options));
+    return reply(res, 200, await analyze(requireText(JSON.parse(raw)), options));
   } catch (error) {
     if (error instanceof SyntaxError) return reply(res, 400, { error: 'Invalid JSON request.' });
     console.error('Analysis request failed:', error?.message);
